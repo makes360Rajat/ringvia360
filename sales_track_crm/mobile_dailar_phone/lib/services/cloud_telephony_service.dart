@@ -256,16 +256,29 @@ class CloudTelephonyService extends ChangeNotifier {
     return _postForm(uri, headers: {'Authorization': 'Basic $auth'}, fields: body, providerLabel: 'Exotel');
   }
 
+  String _toE164India(String num) {
+    final cleaned = num.replaceAll(RegExp(r'[^0-9+]'), '');
+    if (cleaned.startsWith('+')) return cleaned;
+    if (cleaned.length == 10) return '+91$cleaned';
+    if (cleaned.length == 11 && cleaned.startsWith('0')) return '+91${cleaned.substring(1)}';
+    if (cleaned.length == 12 && cleaned.startsWith('91')) return '+$cleaned';
+    return cleaned;
+  }
+
   Future<CloudCallResult> _callTwilio(String to) async {
     final sid = _config.accountSid;
     final token = _config.apiToken;
     final uri = Uri.parse('https://api.twilio.com/2010-04-01/Accounts/$sid/Calls.json');
     final auth = base64Encode(utf8.encode('$sid:$token'));
 
-    final twiml = '<Response><Dial record="record-from-answer-dual" callerId="${_config.callerId}">$to</Dial></Response>';
+    final fromE164 = _toE164India(_config.callerId);
+    final agentE164 = _toE164India(_config.agentNumber);
+    final toE164 = _toE164India(to);
+
+    final twiml = '<Response><Dial record="record-from-answer-dual" callerId="$fromE164">$toE164</Dial></Response>';
     final body = {
-      'From': _config.callerId,
-      'To': _config.agentNumber,
+      'From': fromE164,
+      'To': agentE164,
       'Twiml': twiml,
     };
 
