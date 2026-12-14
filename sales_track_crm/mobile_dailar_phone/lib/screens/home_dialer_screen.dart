@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/dialer_models.dart';
 import '../services/dialer_service.dart';
 import '../theme/oneplus_theme.dart';
+import 'cloud_telephony_screen.dart';
 import 'settings_screen.dart';
 
 class HomeDialerScreen extends StatefulWidget {
@@ -90,6 +91,20 @@ class _HomeDialerScreenState extends State<HomeDialerScreen> {
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => SettingsScreen(service: s)));
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.cloud_outlined, color: OnePlusColors.callGreen),
+              title: const Text('Cloud Telephony (VoIP)', style: TextStyle(color: OnePlusColors.textPrimary, fontSize: 16)),
+              subtitle: const Text('2-way call recording', style: TextStyle(color: OnePlusColors.textSecondary, fontSize: 12)),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CloudTelephonyScreen(cloudService: s.cloudTelephony),
+                  ),
+                );
               },
             ),
             ListTile(
@@ -910,9 +925,17 @@ class _HomeDialerScreenState extends State<HomeDialerScreen> {
 
               // Green pill Call button (matches Screenshot 5!)
               GestureDetector(
-                onTap: () {
-                  if (_dialNumber.trim().isNotEmpty) {
-                    s.placeCall(_dialNumber.trim());
+                onTap: () async {
+                  final target = _dialNumber.trim();
+                  if (target.isEmpty) return;
+                  await s.placeCall(target);
+                  if (s.cloudTelephony.config.enabled && mounted && s.lastRecordingMessage.isNotEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(s.lastRecordingMessage),
+                        duration: const Duration(seconds: 4),
+                      ),
+                    );
                   }
                 },
                 child: Container(

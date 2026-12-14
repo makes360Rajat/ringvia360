@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/dialer_service.dart';
 import '../theme/oneplus_theme.dart';
+import 'cloud_telephony_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   final DialerService service;
@@ -39,6 +40,16 @@ class SettingsScreen extends StatelessWidget {
                     () => _infoSnack(context, 'Automatic country code formatting ready')),
                 _item(Icons.block_rounded, 'Blocked numbers',
                     () => _infoSnack(context, 'Manage blocked numbers in system settings')),
+                _item(
+                  Icons.cloud_done_outlined,
+                  'Cloud Telephony (2-Way Recording)',
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CloudTelephonyScreen(cloudService: service.cloudTelephony),
+                    ),
+                  ),
+                ),
                 _item(Icons.perm_phone_msg_outlined, 'Calling accounts',
                     () => service.requestDefaultDialerOnly()),
                 _item(

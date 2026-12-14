@@ -2,10 +2,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../models/dialer_models.dart';
+import 'cloud_telephony_service.dart';
 
 class DialerService extends ChangeNotifier {
   static const MethodChannel _methods = MethodChannel('com.callvia360.dialer/methods');
   static const EventChannel _events = EventChannel('com.callvia360.dialer/call_events');
+
+  final CloudTelephonyService cloudTelephony = CloudTelephonyService();
 
   StreamSubscription<dynamic>? _callSub;
   Timer? _playbackTimer;
@@ -75,6 +78,7 @@ class DialerService extends ChangeNotifier {
       debugPrint('Call event stream error: $e');
     });
 
+    await cloudTelephony.loadConfig();
     await refreshStatusAndData();
   }
 
@@ -123,7 +127,8 @@ class DialerService extends ChangeNotifier {
         final granted = await _methods.invokeMethod<bool>('requestDefaultDialer');
         _isDefaultDialer = granted == true;
       }
-      await refreshStatusAndData();
+      await cloudTelephony.loadConfig();
+    await refreshStatusAndData();
     } catch (e) {
       debugPrint('Permission request failed: $e');
     }
@@ -221,6 +226,12 @@ class DialerService extends ChangeNotifier {
 
   Future<void> placeCall(String number) async {
     if (number.trim().isEmpty) return;
+    if (cloudTelephony.config.enabled && cloudTelephony.config.isConfigured) {
+      final res = await cloudTelephony.placeCloudCall(number.trim());
+      _lastRecordingMessage = res.message;
+      notifyListeners();
+      return;
+    }
     try {
       await _methods.invokeMethod('placeCall', {
         'number': number.trim(),

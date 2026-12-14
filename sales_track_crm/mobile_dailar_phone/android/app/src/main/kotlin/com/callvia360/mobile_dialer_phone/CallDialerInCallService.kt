@@ -35,7 +35,9 @@ class CallDialerInCallService : InCallService() {
                 // MUST promote foreground service with FOREGROUND_SERVICE_TYPE_MICROPHONE BEFORE starting MediaRecorder
                 // so Android 14/15 does not silently feed zeros to the recorder.
                 updateForegroundNotification(call)
-                if (CallStateManager.isAutoRecordEnabled(applicationContext) && !CallRecorderHelper.isRecording) {
+                // Skip cellular MediaRecorder when Cloud Telephony (Exotel/Twilio/Plivo) handles recording.
+                val cloudEnabled = CallStateManager.getPrefs(applicationContext).getBoolean("cloud_enabled", false)
+                if (!cloudEnabled && CallStateManager.isAutoRecordEnabled(applicationContext) && !CallRecorderHelper.isRecording) {
                     val number = call.details?.handle?.schemeSpecificPart ?: ""
                     val name = CallStateManager.resolveContactName(applicationContext, number)
                     val res = CallRecorderHelper.startRecording(applicationContext, number, name)

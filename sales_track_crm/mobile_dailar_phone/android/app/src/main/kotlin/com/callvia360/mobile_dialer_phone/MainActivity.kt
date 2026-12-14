@@ -210,6 +210,34 @@ class MainActivity : FlutterActivity() {
                     "clearCallHistory" -> {
                         result.success(clearCallHistory())
                     }
+                    "getCloudConfig" -> {
+                        val prefs = CallStateManager.getPrefs(applicationContext)
+                        result.success(
+                            mapOf(
+                                "enabled" to prefs.getBoolean("cloud_enabled", false),
+                                "provider" to (prefs.getString("cloud_provider", "exotel") ?: "exotel"),
+                                "accountSid" to (prefs.getString("cloud_account_sid", "makes3601") ?: "makes3601"),
+                                "apiKey" to (prefs.getString("cloud_api_key", "") ?: ""),
+                                "apiToken" to (prefs.getString("cloud_api_token", "") ?: ""),
+                                "callerId" to (prefs.getString("cloud_caller_id", "04045900158") ?: "04045900158"),
+                                "agentNumber" to (prefs.getString("cloud_agent_number", "") ?: ""),
+                                "customUrl" to (prefs.getString("cloud_custom_url", "") ?: "")
+                            )
+                        )
+                    }
+                    "saveCloudConfig" -> {
+                        val prefs = CallStateManager.getPrefs(applicationContext).edit()
+                        call.argument<Boolean>("enabled")?.let { prefs.putBoolean("cloud_enabled", it) }
+                        call.argument<String>("provider")?.let { prefs.putString("cloud_provider", it) }
+                        call.argument<String>("accountSid")?.let { prefs.putString("cloud_account_sid", it) }
+                        call.argument<String>("apiKey")?.let { prefs.putString("cloud_api_key", it) }
+                        call.argument<String>("apiToken")?.let { prefs.putString("cloud_api_token", it) }
+                        call.argument<String>("callerId")?.let { prefs.putString("cloud_caller_id", it) }
+                        call.argument<String>("agentNumber")?.let { prefs.putString("cloud_agent_number", it) }
+                        call.argument<String>("customUrl")?.let { prefs.putString("cloud_custom_url", it) }
+                        prefs.apply()
+                        result.success(true)
+                    }
                     else -> result.notImplemented()
                 }
             }
